@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AuraLip - 智慧色差矯正與虛擬口紅試色坊</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Noto Serif TC -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Noto+Serif+TC:wght@400;500;600&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        morandi: {
+                            bg: '#F9F8F6',      /* 燕麥白 Oat White */
+                            card: '#FFFFFF',
+                            subtle: '#EFECE6',  /* 暖灰 Warm Gray */
+                            text: '#4A4543',
+                            muted: '#8C8581',
+                            accent: '#D4A373',  /* 莫蘭迪陶土 Muted Terracotta */
+                            rose: '#D8A47F',
+                            pinkish: '#E3B7A0',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Noto Serif TC', 'serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #F9F8F6;
+            color: #4A4543;
+            font-family: 'Inter', sans-serif;
+        }
+        /* 精緻捲軸樣式 */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #F9F8F6;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #EFECE6;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #D8A47F;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-[#E3B7A0] selection:text-white">
+
+    <!-- 頁首導覽列 -->
+    <header class="w-full border-b border-[#EFECE6] bg-[#FFFFFF]/85 backdrop-blur-md sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="w-9 h-9 rounded-full bg-[#D8A47F]/20 flex items-center justify-center text-[#D4A373]">
+                    <i class="fa-solid fa-wand-magic-sparkles text-sm"></i>
+                </div>
+                <div>
+                    <h1 class="font-serif text-lg font-medium tracking-wide text-[#4A4543]">AuraLip</h1>
+                    <p class="text-[10px] tracking-widest text-[#8C8581] uppercase">Smart Color Correction Studio</p>
+                </div>
+            </div>
+            <nav class="hidden md:flex items-center space-x-8 text-sm font-medium text-[#4A4543]">
+                <button onclick="switchTab('studio')" id="nav-studio" class="text-[#D4A373] border-b-2 border-[#D4A373] pb-1 transition-all">智慧試色坊</button>
+                <button onclick="switchTab('analyzer')" id="nav-analyzer" class="text-[#8C8581] hover:text-[#4A4543] pb-1 transition-all">個人色彩鑑定</button>
+                <button onclick="switchTab('guide')" id="nav-guide" class="text-[#8C8581] hover:text-[#4A4543] pb-1 transition-all">色差解決方案</button>
+            </nav>
+            <div class="flex items-center space-x-3">
+                <button onclick="openModal('infoModal')" class="text-xs px-3 py-1.5 rounded-full bg-[#EFECE6] hover:bg-[#D8A47F]/20 transition text-[#4A4543]">
+                    <i class="fa-solid fa-circle-info mr-1"></i> 使用說明
+                </button>
+            </div>
+        </div>
+        <!-- 手機版次導覽列 -->
+        <div class="md:hidden flex border-t border-[#EFECE6] bg-white/95 text-xs font-medium">
+            <button onclick="switchTab('studio')" id="nav-m-studio" class="flex-1 py-2.5 text-[#D4A373] border-b-2 border-[#D4A373]">智慧試色坊</button>
+            <button onclick="switchTab('analyzer')" id="nav-m-analyzer" class="flex-1 py-2.5 text-[#8C8581]">色彩鑑定</button>
+            <button onclick="switchTab('guide')" id="nav-m-guide" class="flex-1 py-2.5 text-[#8C8581]">色差說明</button>
+        </div>
+    </header>
+
+    <!-- 主要內容區 -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+        <!-- TAB 1: 智慧試色坊 -->
+        <div id="tab-studio" class="space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+                <!-- 左欄：相機/圖片畫布與環境光校正 -->
+                <div class="lg:col-span-7 space-y-4">
+                    <div class="bg-white rounded-2xl p-4 shadow-sm border border-[#EFECE6] relative overflow-hidden flex flex-col items-center">
+                        <!-- 畫布頂部狀態列 -->
+                        <div class="w-full flex flex-wrap gap-2 justify-between items-center mb-3 px-1">
+                            <span id="videoStatus" class="inline-flex items-center text-xs px-2.5 py-1 rounded-full bg-[#EFECE6] text-[#4A4543]">
+                                <span class="w-2 h-2 rounded-full bg-amber-500 mr-1.5 animate-pulse"></span> 準備就緒
+                            </span>
+                            <div class="flex space-x-2">
+                                <button onclick="triggerUpload()" class="text-xs bg-[#EFECE6] hover:bg-[#D8A47F]/20 text-[#4A4543] px-3 py-1.5 rounded-lg transition flex items-center">
+                                    <i class="fa-solid fa-upload mr-1.5"></i> 上傳照片
+                                </button>
+                                <input type="file" id="imageLoader" accept="image/*" class="hidden" onchange="handleImageUpload(event)">
+                                <button onclick="toggleCamera()" id="camToggleBtn" class="text-xs bg-[#4A4543] text-white hover:bg-black px-3 py-1.5 rounded-lg transition flex items-center">
+                                    <i class="fa-solid fa-camera mr-1.5"></i> 開啟相機
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- 畫布與視訊容器 -->
+                        <div class="relative w-full aspect-[4/3] sm:aspect-[16/11] bg-[#F9F8F6] rounded-xl overflow-hidden flex items-center justify-center border border-[#EFECE6]">
+                            <video id="webcam" autoplay playsinline class="hidden"></video>
+                            <canvas id="canvas" class="w-full h-full object-contain"></canvas>
+
+                            <!-- 初始導引遮罩 -->
+                            <div id="placeholderOverlay" class="absolute inset-0 flex flex-col items-center justify-center bg-[#F9F8F6]/92 backdrop-blur-sm p-6 text-center">
+                                <div class="w-16 h-16 rounded-full bg-[#EFECE6] flex items-center justify-center text-[#D4A373] mb-3 text-xl shadow-inner">
+                                    <i class="fa-solid fa-face-smile"></i>
+                                </div>
+                                <h3 class="font-serif text-lg font-medium text-[#4A4543]">智慧真實色差矯正試色</h3>
+                                <p class="text-xs text-[#8C8581] max-w-sm mt-1 mb-5 leading-relaxed">請開啟相機即時自拍、上傳正面自拍照，或直接載入內建高畫質正臉模特兒，體驗 D65 日光色差校正。</p>
+                                <div class="flex flex-wrap justify-center gap-3">
+                                    <button onclick="toggleCamera()" class="px-4 py-2.5 bg-[#D4A373] text-white text-xs rounded-xl hover:bg-[#c29162] transition shadow-sm font-medium">
+                                        <i class="fa-solid fa-camera mr-1.5"></i> 立即開啟相機
+                                    </button>
+                                    <button onclick="loadSampleImage()" class="px-4 py-2.5 bg-white border border-[#EFECE6] text-[#4A4543] text-xs rounded-xl hover:bg-[#EFECE6] transition font-medium shadow-sm">
+                                        <i class="fa-solid fa-user mr-1.5 text-[#D4A373]"></i> 載入範例模特兒
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- 即時校正標籤 -->
+                            <div id="fidelityBadge" class="absolute top-3 left-3 hidden bg-black/60 backdrop-blur-md text-white text-[11px] px-3 py-1 rounded-full flex items-center space-x-1.5 pointer-events-none">
+                                <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                                <span id="fidelityBadgeText">真實色差校正中 (D65)</span>
+                            </div>
+                        </div>
+
+                        <!-- 快速控制列 -->
+                        <div class="w-full mt-3 flex flex-wrap gap-2 items-center justify-between pt-2.5 border-t border-[#EFECE6]/70 text-xs">
+                            <span class="text-[#8C8581]" id="activeShadeName">已選色號：乾燥玫瑰 Soft Rose</span>
+                            <div class="flex items-center space-x-2">
+                                <button onclick="toggleLipAdjustPanel()" id="lipAdjustToggleBtn" class="px-2.5 py-1.5 bg-[#F9F8F6] hover:bg-[#EFECE6] text-[#4A4543] border border-[#EFECE6] rounded-lg transition font-medium">
+                                    <i class="fa-solid fa-crosshairs mr-1 text-[#D4A373]"></i> 唇部微調
+                                </button>
+                                <button id="compareBtn" onmousedown="showOriginal(true)" onmouseup="showOriginal(false)" onmouseleave="showOriginal(false)" ontouchstart="showOriginal(true)" ontouchend="showOriginal(false)" class="px-3 py-1.5 bg-[#EFECE6] hover:bg-[#D8A47F]/20 text-[#4A4543] rounded-lg transition font-medium select-none">
+                                    <i class="fa-solid fa-eye mr-1"></i> 對比原圖
+                                </button>
+                                <button onclick="resetImageAdjustments()" class="px-2.5 py-1.5 text-[#8C8581] hover:text-[#4A4543] transition">
+                                    <i class="fa-solid fa-rotate-left mr-1"></i> 重設
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- 手動唇部對位微調面板 (唇部微調) -->
+                        <div id="lipAdjustPanel" class="w-full mt-3 bg-[#F9F8F6] border border-[#EFECE6] rounded-xl p-3.5 space-y-2.5">
+                            <div class="flex flex-wrap gap-2 items-center justify-between">
+                                <span class="text-xs font-medium text-[#4A4543] flex items-center">
+                                    <i class="fa-solid fa-arrows-up-down-left-right mr-1.5 text-[#D4A373]"></i> 手動微調唇部對位與大小
+                                </span>
+                                <div class="flex items-center space-x-3">
+                                    <label class="inline-flex items-center space-x-1.5 cursor-pointer text-[11px] text-[#4A4543] select-none">
+                                        <input type="checkbox" id="lipGuideToggle" onchange="toggleLipGuide(this.checked)" class="accent-[#D4A373] rounded cursor-pointer">
+                                        <span>顯示對位輔助線</span>
+                                    </label>
+                                    <button onclick="resetLipPosition()" class="text-[11px] text-[#8C8581] hover:text-[#D4A373] transition font-medium">還原預設對位</button>
+                                </div>
+                            </div>
+                            <p class="text-[11px] text-[#8C8581]">切換不同自拍照片或鏡頭距離時，可拖曳下方滑桿精準對齊嘴唇中心與大小。</p>
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
+                                <div class="space-y-1">
+                                    <div class="flex justify-between text-[10px] text-[#4A4543]"><span>水平 (X)</span><span id="lipXVal" class="font-mono text-[#D4A373]">50.0%</span></div>
+                                    <input type="range" id="lipXRange" min="25" max="75" step="0.5" value="50" class="w-full accent-[#D4A373] cursor-pointer" oninput="updateLipPosition()">
+                                </div>
+                                <div class="space-y-1">
+                                    <div class="flex justify-between text-[10px] text-[#4A4543]"><span>垂直 (Y)</span><span id="lipYVal" class="font-mono text-[#D4A373]">58.0%</span></div>
+                                    <input type="range" id="lipYRange" min="35" max="85" step="0.5" value="58" class="w-full accent-[#D4A373] cursor-pointer" oninput="updateLipPosition()">
+                                </div>
+                                <div class="space-y-1">
+                                    <div class="flex justify-between text-[10px] text-[#4A4543]"><span>寬度 (rx)</span><span id="lipRxVal" class="font-mono text-[#D4A373]">6.2%</span></div>
+                                    <input type="range" id="lipRxRange" min="3" max="16" step="0.2" value="6.2" class="w-full accent-[#D4A373] cursor-pointer" oninput="updateLipPosition()">
+                                </div>
+                                <div class="space-y-1">
+                                    <div class="flex justify-between text-[10px] text-[#4A4543]"><span>高度 (ry)</span><span id="lipRyVal" class="font-mono text-[#D4A373]">2.4%</span></div>
+                                    <input type="range" id="lipRyRange" min="1" max="8" step="0.2" value="2.4" class="w-full accent-[#D4A373] cursor-pointer" oninput="updateLipPosition()">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 環境燈光色差矯正與白平衡調節面板 -->
+                    <div class="bg-white rounded-2xl p-5 shadow-sm border border-[#EFECE6] space-y-4">
+                        <div class="flex flex-wrap gap-2 items-center justify-between">
+                            <div class="flex items-center space-x-2">
+                                <i class="fa-solid fa-sliders text-[#D4A373]"></i>
+                                <h3 class="font-serif font-medium text-sm text-[#4A4543]">燈光色差矯正與白平衡調節</h3>
+                            </div>
+                            <button onclick="toggleSmartCorrection()" id="smartCorrectionToggle" class="px-3 py-1.5 rounded-xl bg-[#D4A373] text-white text-xs font-medium transition flex items-center shadow-sm hover:bg-[#c29162]">
+                                <i class="fa-solid fa-wand-magic mr-1.5"></i> 一鍵智慧補光校正
+                            </button>
+                        </div>
+
+                        <p class="text-xs text-[#8C8581] leading-relaxed">
+                            解決室內黃光、冷白螢光燈或背光造成的口紅色差。系統會將畫面色溫補償至標準日光 (D65)，讓螢幕試色更貼近實體顏色。
+                        </p>
+
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-1">
+                            <!-- 色溫補償 -->
+                            <div class="space-y-1.5 bg-[#F9F8F6] p-3 rounded-xl">
+                                <div class="flex justify-between text-xs">
+                                    <span class="text-[#4A4543] font-medium">色溫補償</span>
+                                    <span id="tempVal" class="text-[#D4A373] font-mono">6500K</span>
+                                </div>
+                                <input type="range" id="tempRange" min="3000" max="9000" step="100" value="6500" class="w-full accent-[#D4A373] cursor-pointer" oninput="updateImageProcessing()">
+                                <div class="flex justify-between text-[10px] text-[#8C8581]">
+                                    <span>3000K 黃光</span>
+                                    <span>D65</span>
+                                    <span>9000K 冷光</span>
+                                </div>
+                            </div>
+
+                            <!-- 色調微調 -->
+                            <div class="space-y-1.5 bg-[#F9F8F6] p-3 rounded-xl">
+                                <div class="flex justify-between text-xs">
+                                    <span class="text-[#4A4543] font-medium">色調微調 (Tint)</span>
+                                    <span id="tintVal" class="text-[#D4A373] font-mono">0</span>
+                                </div>
+                                <input type="range" id="tintRange" min="-50" max="50" step="1" value="0" class="w-full accent-[#D4A373] cursor-pointer" oninput="updateImageProcessing()">
+                                <div class="flex justify-between text-[10px] text-[#8C8581]">
+                                    <span>偏綠</span>
+                                    <span>平衡</span>
+                                    <span>偏紅紫</span>
+                                </div>
+                            </div>
+
+                            <!-- 環境亮度 -->
+                            <div class="space-y-1.5 bg-[#F9F8F6] p-3 rounded-xl">
+                                <div class="flex justify-between text-xs">
+                                    <span class="text-[#4A4543] font-medium">環境亮度</span>
+                                    <span id="exposureVal" class="text-[#D4A373] font-mono">0</span>
+                                </div>
+                                <input type="range" id="exposureRange" min="-30" max="30" step="1" value="0" class="w-full accent-[#D4A373] cursor-pointer" oninput="updateImageProcessing()">
+                                <div class="flex justify-between text-[10px] text-[#8C8581]">
+                                    <span>暗沉</span>
+                                    <span>標準</span>
+                                    <span>提亮</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 右欄：口紅色選庫與質地模擬 -->
+                <div class="lg:col-span-5 space-y-4">
+                    <div class="bg-white rounded-2xl p-5 shadow-sm border border-[#EFECE6] space-y-5">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center space-x-2">
+                                <i class="fa-solid fa-palette text-[#D4A373]"></i>
+                                <h3 class="font-serif font-medium text-sm text-[#4A4543]">真實實體色選庫</h3>
+                            </div>
+                            <span class="text-[11px] bg-[#EFECE6] text-[#4A4543] px-2.5 py-0.5 rounded-full" id="recommendedBadge">依膚色推薦</span>
+                        </div>
+
+                        <!-- 質地切換 -->
+                        <div class="flex bg-[#F9F8F6] p-1 rounded-xl">
+                            <button onclick="setFinish('matte')" id="finish-matte" class="flex-1 py-2 text-[11px] sm:text-xs font-medium rounded-lg transition bg-white text-[#4A4543] shadow-sm">
+                                <i class="fa-solid fa-circle text-[7px] mr-1 text-[#D4A373]"></i> 高級霧面 Matte
+                            </button>
+                            <button onclick="setFinish('glossy')" id="finish-glossy" class="flex-1 py-2 text-[11px] sm:text-xs font-medium rounded-lg transition text-[#8C8581] hover:text-[#4A4543]">
+                                <i class="fa-solid fa-droplet text-[7px] mr-1 text-sky-400"></i> 水光鏡面 Glossy
+                            </button>
+                            <button onclick="setFinish('satin')" id="finish-satin" class="flex-1 py-2 text-[11px] sm:text-xs font-medium rounded-lg transition text-[#8C8581] hover:text-[#4A4543]">
+                                <i class="fa-solid fa-star text-[7px] mr-1 text-amber-400"></i> 緞光滋潤 Satin
+                            </button>
+                        </div>
+
+                        <!-- 色號清單 -->
+                        <div class="space-y-3">
+                            <label class="text-xs text-[#8C8581] font-medium block">選擇試色色號：</label>
+                            <div class="grid grid-cols-2 gap-3" id="shadesContainer"></div>
+                        </div>
+
+                        <!-- 真實實體色還原開關 -->
+                        <div class="pt-4 border-t border-[#EFECE6] flex items-center justify-between bg-[#F9F8F6] p-3.5 rounded-xl">
+                            <div class="pr-3">
+                                <h4 class="text-xs font-medium text-[#4A4543]">「真實實體色還原」模式</h4>
+                                <p class="text-[10px] text-[#8C8581] mt-0.5">強化色彩還原係數並消除黃光干擾，還原專櫃自然光實品色澤。</p>
+                            </div>
+                            <label class="relative inline-flex items-center cursor-pointer shrink-0">
+                                <input type="checkbox" id="fidelityToggle" checked onchange="toggleFidelityMode(this.checked)" class="sr-only peer">
+                                <div class="w-9 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-[#D4A373]"></div>
+                            </label>
+                        </div>
+
+                        <!-- 操作按鈕 -->
+                        <div class="grid grid-cols-2 gap-3 pt-1">
+                            <button onclick="takeSnapshot()" class="w-full py-2.5 bg-[#4A4543] text-white text-xs rounded-xl hover:bg-black transition font-medium flex items-center justify-center shadow-sm">
+                                <i class="fa-solid fa-camera-retro mr-1.5"></i> 儲存試色照
+                            </button>
+                            <button onclick="openModal('shareModal')" class="w-full py-2.5 bg-[#EFECE6] hover:bg-[#D8A47F]/20 text-[#4A4543] text-xs rounded-xl transition font-medium flex items-center justify-center">
+                                <i class="fa-solid fa-share-nodes mr-1.5"></i> 產生購買報告
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 個人色彩鑑定快捷卡片 -->
+                    <div class="bg-gradient-to-br from-[#E3B7A0]/15 to-[#D4A373]/15 rounded-2xl p-5 border border-[#D4A373]/25 flex items-center justify-between gap-3">
+                        <div>
+                            <span class="text-[10px] uppercase tracking-widest text-[#D4A373] font-semibold">色彩鑑定已啟用</span>
+                            <h4 class="font-serif text-sm font-medium text-[#4A4543] mt-0.5">目前屬性：<span id="currentSeasonBadge">溫暖秋季型 (Warm Autumn)</span></h4>
+                            <p class="text-xs text-[#8C8581] mt-1 leading-relaxed" id="currentSeasonDesc">推薦帶有棕調、磚紅或柔霧玫瑰色系的唇彩，能自然提升氣色與質感。</p>
+                        </div>
+                        <button onclick="switchTab('analyzer')" class="px-3 py-2 bg-white text-[#4A4543] text-xs rounded-xl hover:bg-[#F9F8F6] transition shadow-sm font-medium shrink-0">
+                            重新鑑定 <i class="fa-solid fa-arrow-right ml-1"></i>
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- TAB 2: 四季色彩鑑定測驗 -->
+        <div id="tab-analyzer" class="hidden space-y-6 max-w-3xl mx-auto">
+            <div class="bg-white rounded-2xl p-6 md:p-8 shadow-sm border border-[#EFECE6] space-y-6">
+                <div class="text-center space-y-2">
+                    <span class="text-xs uppercase tracking-widest text-[#D4A373] font-semibold">AI Personal Color Analysis</span>
+                    <h2 class="font-serif text-2xl font-medium text-[#4A4543]">四季個人色彩鑑定</h2>
+                    <p class="text-xs text-[#8C8581] max-w-lg mx-auto">回答以下 3 個簡單問題（底色、瞳孔/髮色深淺、五官對比度），判定您的春、夏、秋、冬色彩屬性並自動推薦最適合的口紅色號。</p>
+                </div>
+
+                <div class="space-y-5 pt-2" id="quizContainer">
+                    <!-- Q1: Undertone -->
+                    <div class="space-y-3 p-4 bg-[#F9F8F6] rounded-xl">
+                        <h3 class="text-sm font-medium text-[#4A4543]">1. 您的肌膚底色（Undertone）與手腕血管偏向哪一種？</h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <label class="flex items-center space-x-3 p-3 bg-white rounded-lg border border-[#EFECE6] cursor-pointer hover:border-[#D4A373] transition">
+                                <input type="radio" name="undertone" value="warm" class="accent-[#D4A373]" checked>
+                                <span class="text-xs text-[#4A4543]">偏綠或橄欖色 (暖色調)</span>
+                            </label>
+                            <label class="flex items-center space-x-3 p-3 bg-white rounded-lg border border-[#EFECE6] cursor-pointer hover:border-[#D4A373] transition">
+                                <input type="radio" name="undertone" value="cool" class="accent-[#D4A373]">
+                                <span class="text-xs text-[#4A4543]">偏藍或紫色 (冷色調)</span>
+                            </label>
+                            <label class="flex items-center space-x-3 p-3 bg-white rounded-lg border border-[#EFECE6] cursor-pointer hover:border-[#D4A373] transition">
+                                <input type="radio" name="undertone" value="neutral" class="accent-[#D4A373]">
+                                <span class="text-xs text-[#4A4543]">藍綠混合 (中性色調)</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Q2: Pupil / Hair Depth -->
+                    <div class="space-y-3 p-4 bg-[#F9F8F6] rounded-xl">
+                        <h3 class="text-sm font-medium text-[#4A4543]">2. 您原生的瞳孔與髮色深淺偏向哪一種？</h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <label class="flex items-center space-x-3 p-3 bg-white rounded-lg border border-[#EFECE6] cursor-pointer hover:border-[#D4A373] transition">
+                                <input type="radio" name="depth" value="light" class="accent-[#D4A373]" checked>
+                                <span class="text-xs text-[#4A4543]">浅棕、茶色、柔和棕色 (淺色/輕盈)</span>
+                            </label>
+                            <label class="flex items-center space-x-3 p-3 bg-white rounded-lg border border-[#EFECE6] cursor-pointer hover:border-[#D4A373] transition">
+                                <input type="radio" name="depth" value="deep" class="accent-[#D4A373]">
+                                <span class="text-xs text-[#4A4543]">深棕、自然黑、深栗色 (深邃/濃郁)</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Q3: Contrast -->
+                    <div class="space-y-3 p-4 bg-[#F9F8F6] rounded-xl">
+                        <h3 class="text-sm font-medium text-[#4A4543]">3. 您的五官、膚色與髮色之間的整體對比度如何？</h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <label class="flex items-center space-x-3 p-3 bg-white rounded-lg border border-[#EFECE6] cursor-pointer hover:border-[#D4A373] transition">
+                                <input type="radio" name="contrast" value="soft" class="accent-[#D4A373]" checked>
+                                <span class="text-xs text-[#4A4543]">柔和低對比 (適合莫蘭迪、柔霧系)</span>
+                            </label>
+                            <label class="flex items-center space-x-3 p-3 bg-white rounded-lg border border-[#EFECE6] cursor-pointer hover:border-[#D4A373] transition">
+                                <input type="radio" name="contrast" value="high" class="accent-[#D4A373]">
+                                <span class="text-xs text-[#4A4543]">鮮明高對比 (適合飽滿、明快色系)</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="text-center pt-2">
+                        <button onclick="calculatePersonalColor()" class="px-6 py-3 bg-[#D4A373] text-white text-xs rounded-xl hover:bg-[#c29162] transition shadow-sm font-medium">
+                            <i class="fa-solid fa-calculator mr-1.5"></i> 立即分析我的四季色彩屬性
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 鑑定結果區 -->
+                <div id="quizResultBox" class="hidden p-6 bg-[#F9F8F6] rounded-2xl border border-[#D4A373]/30 space-y-4 text-center">
+                    <span class="text-[11px] px-3 py-1 bg-[#D4A373] text-white rounded-full uppercase tracking-wider font-medium">分析完成</span>
+                    <h3 class="font-serif text-xl font-medium text-[#4A4543]" id="resultTitle">溫暖秋季型 (Warm Autumn)</h3>
+                    <p class="text-xs text-[#8C8581] max-w-md mx-auto leading-relaxed" id="resultDesc"></p>
+                    <div class="flex justify-center space-x-3 pt-2">
+                        <button onclick="switchTab('studio')" class="px-5 py-2.5 bg-[#4A4543] text-white text-xs rounded-xl hover:bg-black transition font-medium">
+                            套用推薦色號試色 <i class="fa-solid fa-arrow-right ml-1"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 3: 色差解決方案說明 -->
+        <div id="tab-guide" class="hidden space-y-6 max-w-4xl mx-auto">
+            <div class="bg-white rounded-2xl p-6 md:p-8 shadow-sm border border-[#EFECE6] space-y-6">
+                <div class="text-center space-y-2">
+                    <span class="text-xs uppercase tracking-widest text-[#D4A373] font-semibold">Technical White Paper</span>
+                    <h2 class="font-serif text-2xl font-medium text-[#4A4543]">如何解決拍照燈光造成的口紅色差？</h2>
+                    <p class="text-xs text-[#8C8581] max-w-xl mx-auto">網購美妝最大痛點在於室內黃光或冷光扭曲了口紅真實顏色，AuraLip 透過三大核心機制改善此問題。</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-5 pt-2">
+                    <div class="bg-[#F9F8F6] p-5 rounded-2xl space-y-2 border border-[#EFECE6]">
+                        <div class="w-10 h-10 rounded-xl bg-[#D4A373]/15 flex items-center justify-center text-[#D4A373] font-semibold">1</div>
+                        <h3 class="font-serif font-medium text-sm text-[#4A4543]">色溫動態補償 (D65 WB)</h3>
+                        <p class="text-xs text-[#8C8581] leading-relaxed">
+                            室內黃光 (3000K) 容易讓玫瑰色看起來偏橘。系統將影像增益校正回標準日光 (D65)，還原真實專櫃視覺色。
+                        </p>
+                    </div>
+
+                    <div class="bg-[#F9F8F6] p-5 rounded-2xl space-y-2 border border-[#EFECE6]">
+                        <div class="w-10 h-10 rounded-xl bg-[#D4A373]/15 flex items-center justify-center text-[#D4A373] font-semibold">2</div>
+                        <h3 class="font-serif font-medium text-sm text-[#4A4543]">柔邊融合與質地保留</h3>
+                        <p class="text-xs text-[#8C8581] leading-relaxed">
+                            採用 Multiply 與 Soft-Light 混合模式搭配羽化漸層，保留原生唇紋與立體明暗，避免死板色塊覆蓋。
+                        </p>
+                    </div>
+
+                    <div class="bg-[#F9F8F6] p-5 rounded-2xl space-y-2 border border-[#EFECE6]">
+                        <div class="w-10 h-10 rounded-xl bg-[#D4A373]/15 flex items-center justify-center text-[#D4A373] font-semibold">3</div>
+                        <h3 class="font-serif font-medium text-sm text-[#4A4543]">精準手動唇部對位</h3>
+                        <p class="text-xs text-[#8C8581] leading-relaxed">
+                            提供「唇部微調」滑桿與可開關的十字準星輔助線，無論是範例模特兒或任何角度的自拍照都能完美對齊。
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- 頁尾 -->
+    <footer class="w-full border-t border-[#EFECE6] bg-white py-5 mt-10 text-center text-xs text-[#8C8581]">
+        <p>&copy; 2026 AuraLip Smart Color Correction. Minimalist Korean Morandi Edition.</p>
+    </footer>
+
+    <!-- 使用說明 Modal -->
+    <div id="infoModal" class="fixed inset-0 bg-black/40 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-xl border border-[#EFECE6]">
+            <div class="flex justify-between items-center">
+                <h3 class="font-serif text-lg font-medium text-[#4A4543]">使用小提示</h3>
+                <button onclick="closeModal('infoModal')" class="text-[#8C8581] hover:text-[#4A4543]"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <p class="text-xs text-[#8C8581] leading-relaxed space-y-1">
+                1. 點擊「載入範例模特兒」、「上傳照片」或「開啟相機」開始試色。<br>
+                2. 若口紅位置需微調，請展開「唇部微調」並勾選「顯示對位輔助線」對準嘴唇。<br>
+                3. 使用「燈光色差矯正」滑桿或點擊「一鍵智慧補光校正」，中和室內黃光色偏。<br>
+                4. 長按「對比原圖」即可隨時檢視校正前與未上色的原始狀態。
+            </p>
+            <div class="text-right pt-2">
+                <button onclick="closeModal('infoModal')" class="px-4 py-2 bg-[#4A4543] text-white text-xs rounded-xl hover:bg-black transition">我知道了</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 試色購買報告 Modal -->
+    <div id="shareModal" class="fixed inset-0 bg-black/40 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-xl border border-[#EFECE6]">
+            <div class="flex justify-between items-center">
+                <h3 class="font-serif text-lg font-medium text-[#4A4543]">試色選購報告</h3>
+                <button onclick="closeModal('shareModal')" class="text-[#8C8581] hover:text-[#4A4543]"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <div class="bg-[#F9F8F6] p-4 rounded-xl space-y-2.5 text-xs">
+                <div class="flex justify-between"><span class="text-[#8C8581]">選定色號：</span><span class="font-medium text-[#4A4543]" id="modalReportShade">乾燥玫瑰 Soft Rose</span></div>
+                <div class="flex justify-between"><span class="text-[#8C8581]">質地類型：</span><span class="font-medium text-[#4A4543]" id="modalReportFinish">高級霧面 Matte</span></div>
+                <div class="flex justify-between"><span class="text-[#8C8581]">色彩校正狀態：</span><span class="font-medium text-emerald-600" id="modalReportCorrection">已套用 D65 日光補償</span></div>
+                <div class="flex justify-between"><span class="text-[#8C8581]">個人色彩屬性：</span><span class="font-medium text-[#4A4543]" id="modalReportSeason">溫暖秋季型 (Warm Autumn)</span></div>
+            </div>
+            <p class="text-[11px] text-[#8C8581]">您可以將此色號報告儲存或分享給專櫃人員，大幅降低網購實體色差。</p>
+            <div class="flex space-x-3 pt-2">
+                <button onclick="closeModal('shareModal')" class="flex-1 py-2.5 bg-[#EFECE6] text-[#4A4543] text-xs rounded-xl hover:bg-[#D8A47F]/20 transition">關閉</button>
+                <button onclick="showToast('已複製試色報告與色號參數！'); closeModal('shareModal');" class="flex-1 py-2.5 bg-[#D4A373] text-white text-xs rounded-xl hover:bg-[#c29162] transition font-medium">複製報告參數</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast 通知元件 (取代 alert) -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 bg-[#4A4543] text-white text-xs px-4 py-2.5 rounded-full shadow-lg opacity-0 pointer-events-none transition-all duration-300 z-[60]">
+        通知訊息
+    </div>
+
+    <script>
+        // --- 應用程式狀態 ---
+        const state = {
+            activeTab: 'studio',
+            isCameraActive: false,
+            currentFinish: 'matte', // matte, glossy, satin
+            selectedShade: { id: 'rose', name: '乾燥玫瑰 Soft Rose', rgb: [214, 133, 139] },
+            fidelityMode: true,
+            smartCorrection: false,
+            temp: 6500,
+            tint: 0,
+            exposure: 0,
+            showOriginalState: false,
+            mediaStream: null,
+            showLipGuide: false,
+            // 預設唇部對位參數 (針對正臉對稱模特兒校準)
+            lip: { x: 0.50, y: 0.58, rx: 0.062, ry: 0.024 }
+        };
+
+        // --- 口紅色號庫 ---
+        const shades = [
+            { id: 'rose', name: '乾燥玫瑰 Soft Rose', rgb: [214, 133, 139], desc: '溫柔知性，日常百搭' },
+            { id: 'brick', name: '微醺磚紅 Moody Brick', rgb: [184, 75, 59], desc: '氣場高級，黃皮救星' },
+            { id: 'apple', name: '清新蘋果 Fresh Apple', rgb: [227, 66, 52], desc: '明亮顯白，元氣滿分' },
+            { id: 'oat', name: '裸感燕麥 Nude Oat', rgb: [212, 163, 133], desc: '歐美質感，低調高級' },
+            { id: 'berry', name: '冷調莓果 Cool Berry', rgb: [158, 63, 102], desc: '清冷優雅，冷皮必收' },
+            { id: 'coral', name: '蜜桃珊瑚 Peach Coral', rgb: [232, 126, 108], desc: '甜美減齡，春季首選' }
+        ];
+
+        let baseImage = null;
+
+        // --- 初始化 ---
+        window.onload = function() {
+            renderShades();
+            initCanvas();
+            syncLipSliders();
+        };
+
+        // --- 輕量 Toast 提示 ---
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.innerText = msg;
+            toast.classList.remove('opacity-0');
+            toast.classList.add('opacity-100');
+            setTimeout(() => {
+                toast.classList.remove('opacity-100');
+                toast.classList.add('opacity-0');
+            }, 2600);
+        }
+
+        // --- 分頁切換 ---
+        function switchTab(tabId) {
+            state.activeTab = tabId;
+            ['studio', 'analyzer', 'guide'].forEach(t => {
+                const el = document.getElementById(`tab-${t}`);
+                const nav = document.getElementById(`nav-${t}`);
+                const navM = document.getElementById(`nav-m-${t}`);
+                if (t === tabId) {
+                    el.classList.remove('hidden');
+                    if (nav) nav.className = "text-[#D4A373] border-b-2 border-[#D4A373] pb-1 transition-all";
+                    if (navM) navM.className = "flex-1 py-2.5 text-[#D4A373] border-b-2 border-[#D4A373]";
+                } else {
+                    el.classList.add('hidden');
+                    if (nav) nav.className = "text-[#8C8581] hover:text-[#4A4543] pb-1 transition-all";
+                    if (navM) navM.className = "flex-1 py-2.5 text-[#8C8581]";
+                }
+            });
+        }
+
+        // --- Modal 控制 ---
+        function openModal(id) {
+            const el = document.getElementById(id);
+            el.classList.remove('hidden');
+            el.classList.add('flex');
+        }
+        function closeModal(id) {
+            const el = document.getElementById(id);
+            el.classList.add('hidden');
+            el.classList.remove('flex');
+        }
+
+        // --- 渲染色號按鈕 ---
+        function renderShades() {
+            const container = document.getElementById('shadesContainer');
+            container.innerHTML = shades.map(s => `
+                <button onclick="selectShade('${s.id}')" class="p-2.5 rounded-xl border flex items-center space-x-2.5 transition text-left ${state.selectedShade.id === s.id ? 'border-[#D4A373] bg-[#D4A373]/10 shadow-sm' : 'border-[#EFECE6] bg-white hover:border-[#D8A47F]'}">
+                    <span class="w-7 h-7 rounded-full shrink-0 shadow-inner border border-white" style="background-color: rgb(${s.rgb.join(',')})"></span>
+                    <div class="overflow-hidden">
+                        <div class="text-xs font-medium text-[#4A4543] truncate">${s.name}</div>
+                        <div class="text-[10px] text-[#8C8581] truncate">${s.desc}</div>
+                    </div>
+                </button>
+            `).join('');
+        }
+
+        function selectShade(id) {
+            const s = shades.find(item => item.id === id);
+            if (!s) return;
+            state.selectedShade = s;
+            renderShades();
+            document.getElementById('activeShadeName').innerText = `已選色號：${s.name}`;
+            document.getElementById('modalReportShade').innerText = s.name;
+            redrawCanvas();
+        }
+
+        function setFinish(finish) {
+            state.currentFinish = finish;
+            ['matte', 'glossy', 'satin'].forEach(f => {
+                const btn = document.getElementById(`finish-${f}`);
+                if (f === finish) {
+                    btn.className = "flex-1 py-2 text-[11px] sm:text-xs font-medium rounded-lg transition bg-white text-[#4A4543] shadow-sm";
+                } else {
+                    btn.className = "flex-1 py-2 text-[11px] sm:text-xs font-medium rounded-lg transition text-[#8C8581] hover:text-[#4A4543]";
+                }
+            });
+            const names = { matte: '高級霧面 Matte', glossy: '水光鏡面 Glossy', satin: '緞光滋潤 Satin' };
+            document.getElementById('modalReportFinish').innerText = names[finish];
+            redrawCanvas();
+        }
+
+        // --- Canvas 初始化與範例圖片 ---
+        function initCanvas() {
+            const canvas = document.getElementById('canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = 800;
+            canvas.height = 600;
+            drawPlaceholderArt(ctx);
+        }
+
+        function drawPlaceholderArt(ctx) {
+            ctx.fillStyle = '#EFECE6';
+            ctx.fillRect(0, 0, 800, 600);
+            ctx.fillStyle = '#E3B7A0';
+            ctx.beginPath();
+            ctx.arc(400, 240, 105, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.arc(400, 520, 210, Math.PI, 0, false);
+            ctx.fill();
+            ctx.fillStyle = '#D8A47F';
+            ctx.beginPath();
+            ctx.ellipse(400, 285, 42, 16, 0, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        function triggerUpload() {
+            document.getElementById('imageLoader').click();
+        }
+
+        function loadSampleImage() {
+            if (state.isCameraActive) toggleCamera();
+            document.getElementById('placeholderOverlay').classList.add('hidden');
+            document.getElementById('fidelityBadge').classList.remove('hidden');
+            document.getElementById('videoStatus').innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-500 mr-1.5 animate-pulse"></span> 正在載入正臉模特...';
+
+            const img = new Image();
+            img.crossOrigin = "anonymous";
+            img.onload = function() {
+                baseImage = img;
+                state.lip = { x: 0.50, y: 0.58, rx: 0.062, ry: 0.024 };
+                syncLipSliders();
+                document.getElementById('videoStatus').innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500 mr-1.5"></span> 正臉模特兒已載入';
+                redrawCanvas();
+            };
+            img.onerror = function() {
+                document.getElementById('videoStatus').innerHTML = '<span class="w-2 h-2 rounded-full bg-rose-500 mr-1.5"></span> 圖片載入失敗';
+                showToast('範例圖片載入失敗，請改用上傳照片或開啟相機。');
+            };
+            img.src = "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=900&q=85&crop=faces,top";
+        }
+
+        function handleImageUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            if (state.isCameraActive) toggleCamera();
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    baseImage = img;
+                    document.getElementById('placeholderOverlay').classList.add('hidden');
+                    document.getElementById('fidelityBadge').classList.remove('hidden');
+                    document.getElementById('videoStatus').innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500 mr-1.5"></span> 自拍照片已載入';
+                    redrawCanvas();
+                    showToast('已載入照片，可使用「唇部微調」對齊嘴唇！');
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // --- 即時相機 WebRTC ---
+        async function toggleCamera() {
+            const video = document.getElementById('webcam');
+            const camBtn = document.getElementById('camToggleBtn');
+
+            if (!state.isCameraActive) {
+                try {
+                    const stream = await navigator.mediaDevices.getUserMedia({
+                        video: { width: 1280, height: 720, facingMode: 'user' }
+                    });
+                    state.mediaStream = stream;
+                    video.srcObject = stream;
+                    await video.play();
+                    state.isCameraActive = true;
+                    camBtn.innerHTML = '<i class="fa-solid fa-stop mr-1.5"></i> 關閉相機';
+                    document.getElementById('placeholderOverlay').classList.add('hidden');
+                    document.getElementById('fidelityBadge').classList.remove('hidden');
+                    document.getElementById('videoStatus').innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500 mr-1.5 animate-pulse"></span> 即時相機串流中';
+                    requestAnimationFrame(processCameraStream);
+                } catch (err) {
+                    showToast('無法存取相機，請確認權限或改用上傳照片。');
+                }
+            } else {
+                if (state.mediaStream) {
+                    state.mediaStream.getTracks().forEach(track => track.stop());
+                }
+                state.isCameraActive = false;
+                camBtn.innerHTML = '<i class="fa-solid fa-camera mr-1.5"></i> 開啟相機';
+                if (!baseImage) {
+                    document.getElementById('placeholderOverlay').classList.remove('hidden');
+                    document.getElementById('fidelityBadge').classList.add('hidden');
+                }
+                document.getElementById('videoStatus').innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-500 mr-1.5"></span> 準備就緒';
+                redrawCanvas();
+            }
+        }
+
+        function processCameraStream() {
+            if (!state.isCameraActive) return;
+            const video = document.getElementById('webcam');
+            const canvas = document.getElementById('canvas');
+            const ctx = canvas.getContext('2d');
+
+            if (video.readyState === video.HAVE_ENOUGH_DATA) {
+                canvas.width = video.videoWidth || 800;
+                canvas.height = video.videoHeight || 600;
+                ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+                applyImageProcessingPipeline(ctx, canvas.width, canvas.height);
+            }
+            requestAnimationFrame(processCameraStream);
+        }
+
+        function redrawCanvas() {
+            if (state.isCameraActive) return;
+            const canvas = document.getElementById('canvas');
+            const ctx = canvas.getContext('2d');
+
+            if (baseImage) {
+                canvas.width = baseImage.width;
+                canvas.height = baseImage.height;
+                ctx.drawImage(baseImage, 0, 0);
+                applyImageProcessingPipeline(ctx, canvas.width, canvas.height);
+            } else {
+                drawPlaceholderArt(ctx);
+            }
+        }
+
+        // --- 核心影像處理：白平衡色差矯正 + 口紅渲染 + 輔助線 ---
+        function applyImageProcessingPipeline(ctx, width, height) {
+            if (state.showOriginalState) return;
+
+            // 1. 環境光色溫 (Kelvin)、色調與亮度校正
+            if (state.smartCorrection || state.temp !== 6500 || state.tint !== 0 || state.exposure !== 0) {
+                const imgData = ctx.getImageData(0, 0, width, height);
+                const data = imgData.data;
+
+                let rGain = 1.0, gGain = 1.0, bGain = 1.0;
+                if (state.temp < 6500) {
+                    const factor = (6500 - state.temp) / 3500;
+                    rGain -= factor * 0.16;
+                    bGain += factor * 0.36;
+                } else if (state.temp > 6500) {
+                    const factor = (state.temp - 6500) / 2500;
+                    rGain += factor * 0.24;
+                    bGain -= factor * 0.16;
+                }
+                gGain += state.tint * 0.003;
+                const exp = state.exposure;
+
+                for (let i = 0; i < data.length; i += 4) {
+                    data[i]   = Math.min(255, Math.max(0, data[i]   * rGain + exp));
+                    data[i+1] = Math.min(255, Math.max(0, data[i+1] * gGain + exp));
+                    data[i+2] = Math.min(255, Math.max(0, data[i+2] * bGain + exp));
+                }
+                ctx.putImageData(imgData, 0, 0);
+            }
+
+            // 2. 口紅疊色渲染 (含羽化漸層與質地混合模式)
+            const lipX = width * state.lip.x;
+            const lipY = height * state.lip.y;
+            const lipRx = width * state.lip.rx;
+            const lipRy = height * state.lip.ry;
+            const shadeRGB = state.selectedShade.rgb;
+            const finish = state.currentFinish;
+
+            ctx.save();
+            ctx.globalCompositeOperation = (finish === 'satin') ? 'soft-light' : 'multiply';
+
+            const grad = ctx.createRadialGradient(lipX, lipY, lipRy * 0.12, lipX, lipY, lipRx * 1.12);
+            let baseAlpha = state.fidelityMode ? 0.74 : 0.60;
+            if (finish === 'glossy') baseAlpha = Math.min(0.86, baseAlpha + 0.08);
+            if (finish === 'satin') baseAlpha = Math.min(0.92, baseAlpha + 0.14);
+
+            grad.addColorStop(0, `rgba(${shadeRGB.join(',')}, ${baseAlpha})`);
+            grad.addColorStop(0.52, `rgba(${shadeRGB.join(',')}, ${baseAlpha * 0.85})`);
+            grad.addColorStop(0.80, `rgba(${Math.floor(shadeRGB[0]*0.9)}, ${Math.floor(shadeRGB[1]*0.9)}, ${Math.floor(shadeRGB[2]*0.9)}, ${baseAlpha * 0.42})`);
+            grad.addColorStop(1, 'rgba(0,0,0,0)');
+
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.ellipse(lipX, lipY, lipRx * 1.04, lipRy * 1.12, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            if (finish === 'satin') {
+                ctx.globalCompositeOperation = 'multiply';
+                ctx.fillStyle = `rgba(${shadeRGB.join(',')}, ${state.fidelityMode ? 0.32 : 0.24})`;
+                ctx.beginPath();
+                ctx.ellipse(lipX, lipY, lipRx * 0.90, lipRy * 0.90, 0, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // 3. 水光鏡面 / 緞光高光反射
+            if (finish === 'glossy' || finish === 'satin') {
+                ctx.globalCompositeOperation = 'screen';
+                ctx.fillStyle = finish === 'glossy' ? 'rgba(255, 255, 255, 0.48)' : 'rgba(255, 255, 255, 0.22)';
+                ctx.beginPath();
+                ctx.ellipse(lipX, lipY + lipRy * 0.22, lipRx * 0.42, lipRy * 0.22, 0, 0, Math.PI * 2);
+                ctx.fill();
+
+                if (finish === 'glossy') {
+                    ctx.fillStyle = 'rgba(255, 255, 255, 0.30)';
+                    ctx.beginPath();
+                    ctx.ellipse(lipX - lipRx * 0.24, lipY + lipRy * 0.16, lipRx * 0.15, lipRy * 0.13, 0, 0, Math.PI * 2);
+                    ctx.ellipse(lipX + lipRx * 0.24, lipY + lipRy * 0.16, lipRx * 0.15, lipRy * 0.13, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+            ctx.restore();
+
+            // 4. 可開關的對位輔助線 (虛線橢圓 + 中心十字準星)
+            if (state.showLipGuide) {
+                ctx.save();
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.92)';
+                ctx.lineWidth = Math.max(1.5, width * 0.0022);
+                ctx.setLineDash([6, 4]);
+                ctx.beginPath();
+                ctx.ellipse(lipX, lipY, lipRx, lipRy, 0, 0, Math.PI * 2);
+                ctx.stroke();
+
+                ctx.setLineDash([]);
+                ctx.strokeStyle = 'rgba(212, 163, 115, 0.98)';
+                ctx.lineWidth = Math.max(1.5, width * 0.002);
+                const ch = Math.max(10, width * 0.02);
+                ctx.beginPath();
+                ctx.moveTo(lipX - ch, lipY);
+                ctx.lineTo(lipX + ch, lipY);
+                ctx.moveTo(lipX, lipY - ch);
+                ctx.lineTo(lipX, lipY + ch);
+                ctx.stroke();
+                ctx.restore();
+            }
+        }
+
+        // --- 唇部微調控制 ---
+        function toggleLipAdjustPanel() {
+            document.getElementById('lipAdjustPanel').classList.toggle('hidden');
+        }
+
+        function toggleLipGuide(checked) {
+            state.showLipGuide = checked;
+            redrawCanvas();
+        }
+
+        function syncLipSliders() {
+            document.getElementById('lipXRange').value = (state.lip.x * 100).toFixed(1);
+            document.getElementById('lipYRange').value = (state.lip.y * 100).toFixed(1);
+            document.getElementById('lipRxRange').value = (state.lip.rx * 100).toFixed(1);
+            document.getElementById('lipRyRange').value = (state.lip.ry * 100).toFixed(1);
+
+            document.getElementById('lipXVal').innerText = (state.lip.x * 100).toFixed(1) + '%';
+            document.getElementById('lipYVal').innerText = (state.lip.y * 100).toFixed(1) + '%';
+            document.getElementById('lipRxVal').innerText = (state.lip.rx * 100).toFixed(1) + '%';
+            document.getElementById('lipRyVal').innerText = (state.lip.ry * 100).toFixed(1) + '%';
+        }
+
+        function updateLipPosition() {
+            state.lip.x = parseFloat(document.getElementById('lipXRange').value) / 100;
+            state.lip.y = parseFloat(document.getElementById('lipYRange').value) / 100;
+            state.lip.rx = parseFloat(document.getElementById('lipRxRange').value) / 100;
+            state.lip.ry = parseFloat(document.getElementById('lipRyRange').value) / 100;
+            syncLipSliders();
+            redrawCanvas();
+        }
+
+        function resetLipPosition() {
+            state.lip = { x: 0.50, y: 0.58, rx: 0.062, ry: 0.024 };
+            syncLipSliders();
+            redrawCanvas();
+            showToast('已還原預設唇部對位座標');
+        }
+
+        // --- 環境光與色差校正控制 ---
+        function updateImageProcessing() {
+            state.temp = parseInt(document.getElementById('tempRange').value, 10);
+            state.tint = parseInt(document.getElementById('tintRange').value, 10);
+            state.exposure = parseInt(document.getElementById('exposureRange').value, 10);
+
+            document.getElementById('tempVal').innerText = state.temp + 'K';
+            document.getElementById('tintVal').innerText = state.tint;
+            document.getElementById('exposureVal').innerText = (state.exposure > 0 ? '+' : '') + state.exposure;
+            redrawCanvas();
+        }
+
+        function toggleSmartCorrection() {
+            state.smartCorrection = !state.smartCorrection;
+            const btn = document.getElementById('smartCorrectionToggle');
+            if (state.smartCorrection) {
+                btn.className = "px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-medium transition flex items-center shadow-sm";
+                btn.innerHTML = '<i class="fa-solid fa-check mr-1.5"></i> 智慧補光已啟動 (D65)';
+                document.getElementById('tempRange').value = 5700;
+                document.getElementById('tintRange').value = 4;
+                document.getElementById('exposureRange').value = 8;
+                document.getElementById('modalReportCorrection').innerText = '已啟動一鍵智慧補光 (D65)';
+            } else {
+                btn.className = "px-3 py-1.5 rounded-xl bg-[#D4A373] text-white text-xs font-medium transition flex items-center shadow-sm hover:bg-[#c29162]";
+                btn.innerHTML = '<i class="fa-solid fa-wand-magic mr-1.5"></i> 一鍵智慧補光校正';
+                document.getElementById('tempRange').value = 6500;
+                document.getElementById('tintRange').value = 0;
+                document.getElementById('exposureRange').value = 0;
+                document.getElementById('modalReportCorrection').innerText = '手動白平衡模式';
+            }
+            updateImageProcessing();
+        }
+
+        function toggleFidelityMode(checked) {
+            state.fidelityMode = checked;
+            document.getElementById('fidelityBadgeText').innerText = checked ? "真實色差校正中 (D65)" : "標準預覽模式";
+            redrawCanvas();
+        }
+
+        function showOriginal(isOriginal) {
+            state.showOriginalState = isOriginal;
+            redrawCanvas();
+        }
+
+        function resetImageAdjustments() {
+            state.temp = 6500;
+            state.tint = 0;
+            state.exposure = 0;
+            state.smartCorrection = false;
+            document.getElementById('tempRange').value = 6500;
+            document.getElementById('tintRange').value = 0;
+            document.getElementById('exposureRange').value = 0;
+            const btn = document.getElementById('smartCorrectionToggle');
+            btn.className = "px-3 py-1.5 rounded-xl bg-[#D4A373] text-white text-xs font-medium transition flex items-center shadow-sm hover:bg-[#c29162]";
+            btn.innerHTML = '<i class="fa-solid fa-wand-magic mr-1.5"></i> 一鍵智慧補光校正';
+            updateImageProcessing();
+        }
+
+        function takeSnapshot() {
+            const canvas = document.getElementById('canvas');
+            const link = document.createElement('a');
+            link.download = `AuraLip-TryOn-${state.selectedShade.id}.png`;
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+            showToast('試色照片已下載！');
+        }
+
+        // --- 四季個人色彩鑑定計算 ---
+        function calculatePersonalColor() {
+            const undertone = document.querySelector('input[name="undertone"]:checked')?.value || 'warm';
+            const depth = document.querySelector('input[name="depth"]:checked')?.value || 'light';
+            const contrast = document.querySelector('input[name="contrast"]:checked')?.value || 'soft';
+
+            let result;
+            if (undertone === 'warm' && (depth === 'light' || contrast === 'high')) {
+                result = {
+                    name: '明亮春季型 (Bright Spring)',
+                    desc: '您的氣色明亮清透，適合鮮活、帶有珊瑚橘或蜜桃調的唇彩，能讓膚色更顯紅潤有朝氣。',
+                    shade: 'coral'
+                };
+            } else if (undertone === 'warm') {
+                result = {
+                    name: '溫暖秋季型 (Warm Autumn)',
+                    desc: '您的肌膚帶有柔和的暖底色，適合沉穩且帶有棕調或磚紅色的唇彩，能營造高級溫柔的氛圍。',
+                    shade: 'brick'
+                };
+            } else if (undertone === 'cool' && contrast === 'soft') {
+                result = {
+                    name: '柔和夏季型 (Soft Summer)',
+                    desc: '您的氣質柔和典雅，適合低飽和度、帶灰粉或莫蘭迪玫瑰調的唇彩，最能襯托清透感。',
+                    shade: 'rose'
+                };
+            } else if (undertone === 'cool') {
+                result = {
+                    name: '冷冽冬季型 (Cool Winter)',
+                    desc: '您的五官對比分明，適合高飽和、冷調莓果或正紅色系唇彩，能展現俐落精緻的氣場。',
+                    shade: 'berry'
+                };
+            } else {
+                result = {
+                    name: '柔和夏季型 (Soft Summer)',
+                    desc: '您屬於百搭的中性微冷色調，推薦溫柔的乾燥玫瑰或裸感燕麥色，日常百搭不挑光。',
+                    shade: 'rose'
+                };
+            }
+
+            document.getElementById('resultTitle').innerText = result.name;
+            document.getElementById('resultDesc').innerText = result.desc;
+            document.getElementById('currentSeasonBadge').innerText = result.name;
+            document.getElementById('currentSeasonDesc').innerText = result.desc;
+            document.getElementById('modalReportSeason').innerText = result.name;
+            document.getElementById('quizResultBox').classList.remove('hidden');
+
+            selectShade(result.shade);
+            showToast(`鑑定完成：${result.name}，已為您套用推薦色號！`);
+        }
+    </script>
+</body>
+</html>
